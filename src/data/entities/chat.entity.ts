@@ -5,15 +5,15 @@ import {
   OneToMany,
   PrimaryGeneratedColumn,
 } from "typeorm";
-import { Message } from "./message";
-import { User } from "./user";
+import { Message } from "./message.entity";
+import { User } from "./user.entity";
 
 @Entity()
 export class Chat {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
+  @Column("varchar")
   name: string;
 
   @OneToMany(() => Message, (message) => message.chat, { onDelete: "SET NULL" })

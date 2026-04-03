@@ -1,16 +1,16 @@
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
-import { User } from "./user";
-import { Chat } from "./chat";
+import { Chat } from "./chat.entity";
+import { User } from "./user.entity";
 
 @Entity()
 export class Message {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
+  @Column("varchar")
   content: string;
 
-  @Column()
+  @Column("date", { default: new Date() })
   date: Date;
 
   @ManyToOne(() => User)

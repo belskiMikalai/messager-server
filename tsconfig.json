@@ -1,5 +1,6 @@
 {
   // Visit https://aka.ms/tsconfig to read more about this file
+  "extends": "@tsconfig/node-lts/tsconfig.json",
   "compilerOptions": {
     // File Layout
     "rootDir": "./src",
@@ -7,13 +8,18 @@
 
     // Environment Settings
     // See also https://aka.ms/tsconfig/module
-    "module": "ESNext",
+    "module": "esnext",
     "moduleResolution": "bundler",
+    "esModuleInterop": true,
     "target": "esnext",
     // For nodejs:
     "lib": ["esnext"],
     "types": ["node"],
     // and npm install -D @types/node
+    "customConditions": ["module"],
+    "noEmit": true, // or `emitDeclarationOnly`
+    "allowImportingTsExtensions": true,
+    "allowArbitraryExtensions": true,
 
     // Other Outputs
     "sourceMap": true,

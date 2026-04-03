@@ -5,17 +5,17 @@ import {
   ManyToMany,
   PrimaryGeneratedColumn,
 } from "typeorm";
-import { Chat } from "./chat";
+import { Chat } from "./chat.entity";
 
 @Entity()
 export class User {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
+  @Column("varchar")
   name: string;
 
-  @Column()
+  @Column("varchar")
   password: string;
 
   @ManyToMany(() => Chat, (chat) => chat.users)
