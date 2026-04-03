@@ -1,13 +1,31 @@
+import { RegisterDto } from "../data/dto/auth.dto";
 import { User } from "../data/entities/user.entity";
 import { userRepository } from "../data/repositories/user.repository";
+import {
+  BadRequestError,
+  UnatuorizedError,
+} from "../server/middleware/error.models";
 
 class UserService {
-  createOne(name: string, password: string): Promise<User> {
+  async findOneByName(name: string): Promise<User> {
+    const user = await userRepository.findOneBy({ name });
+
+    if (!user) throw new UnatuorizedError("Invalid credantials");
+
+    return user;
+  }
+
+  createOne({ name, password, email }: RegisterDto): Promise<User> {
     const newUser = new User();
     newUser.name = name;
     newUser.password = password;
+    newUser.email = email;
 
-    return userRepository.save(newUser);
+    try {
+      return userRepository.save(newUser);
+    } catch (error) {
+      throw new BadRequestError("user with the same name/email exists!");
+    }
   }
 }
 

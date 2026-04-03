@@ -12,11 +12,14 @@ export class User {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column("varchar")
+  @Column("varchar", { unique: true })
   name: string;
 
   @Column("varchar")
   password: string;
+
+  @Column("varchar", { unique: true })
+  email: string;
 
   @ManyToMany(() => Chat, (chat) => chat.users)
   @JoinColumn()
