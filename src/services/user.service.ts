@@ -7,6 +7,10 @@ import {
 } from "../server/middleware/error.models";
 
 class UserService {
+  findAllByName(name: string): Promise<User[]> {
+    return userRepository.findBy({ name });
+  }
+
   async findOneByName(name: string): Promise<User> {
     const user = await userRepository.findOneBy({ name });
 

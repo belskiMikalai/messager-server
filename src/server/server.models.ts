@@ -1,3 +1,10 @@
+import { User } from "../data/entities/user.entity";
+
+export type UserData = {
+  user: User;
+  url: string;
+};
+
 export interface ApiResponse<T> {
   success: boolean;
   data: T | null;

@@ -2,17 +2,19 @@ import uWS from "uWebSockets.js";
 import { messageService } from "../services/message.service";
 import { userService } from "../services/user.service";
 import { trackAbortion } from "./middleware/abortion-traker";
+import { authenticate } from "./middleware/auth.guard";
 import { handleApiErrors } from "./middleware/error";
 import { UnatuorizedError } from "./middleware/error.models";
 import { wsApp } from "./server";
+import { UserData } from "./server.models";
 import { createResponseMessage } from "./ws-message/generator";
 import { parseMessageBuffer } from "./ws-message/parser";
-import { authenticate } from "./middleware/auth.guard";
+import { WsMessage } from "./ws-message/models";
 
 export async function createWebSocketServer(): Promise<void> {
   const systemUser = await userService.findOneByName("System");
 
-  wsApp.ws("/ws", {
+  wsApp.ws<UserData>("/ws", {
     compression: uWS.SHARED_COMPRESSOR,
     maxPayloadLength: 16 * 1024 * 1024,
     idleTimeout: 60,
@@ -35,7 +37,7 @@ export async function createWebSocketServer(): Promise<void> {
       res.cork(() => {
         /* This immediately calls open handler, you must not use res after this call */
         res.upgrade(
-          { url: url },
+          { url: url, user: res.user },
           /* Use our copies here */
           secWebSocketKey,
           secWebSocketProtocol,
@@ -46,6 +48,9 @@ export async function createWebSocketServer(): Promise<void> {
     },
     open: (ws) => {
       ws.subscribe("broadcast");
+
+      const userData = ws.getUserData();
+      userData.user.chats.forEach((chat) => ws.subscribe(chat.name));
     },
     async message(ws, message, isBinary) {
       const parsedMessage = parseMessageBuffer(message);
@@ -53,16 +58,25 @@ export async function createWebSocketServer(): Promise<void> {
       if (!parsedMessage) return;
 
       const created = await messageService.createOne(
-        parsedMessage.payload,
+        parsedMessage.payload.content,
         systemUser,
       );
 
-      const wsMessage = createResponseMessage(
+      const wsMessage: WsMessage = {
+        content: created.content,
+        chatId: created.chat.id,
+      };
+
+      const wsMessagePayload = createResponseMessage(
         parsedMessage.id,
-        created.content,
+        wsMessage,
       );
 
-      const ok = wsApp.publish("broadcast", JSON.stringify(wsMessage), false);
+      const ok = wsApp.publish(
+        created.chat.name,
+        JSON.stringify(wsMessagePayload),
+        false,
+      );
 
       console.log("message", ok);
     },

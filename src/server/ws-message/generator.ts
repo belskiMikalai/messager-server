@@ -1,7 +1,16 @@
 import { uuid } from "uuidv4";
-import { WsError, WsEvent, WsMessage, WsMessageType } from "./models";
+import {
+  WsError,
+  WsEvent,
+  WsMessage,
+  WsMessagePayload,
+  WsMessageType,
+} from "./models";
 
-export function createResponseMessage(id: string, payload: string): WsMessage {
+export function createResponseMessage(
+  id: string,
+  payload: WsMessage,
+): WsMessagePayload {
   return {
     id: id,
     type: WsMessageType.MESSAGE_CREATED,
@@ -9,7 +18,7 @@ export function createResponseMessage(id: string, payload: string): WsMessage {
   };
 }
 
-export function createEvent(payload: string): WsEvent {
+export function createEvent(payload: WsMessage): WsEvent {
   return {
     id: uuid(),
     type: WsMessageType.EVENT,

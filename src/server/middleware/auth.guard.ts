@@ -2,6 +2,7 @@ import { HttpRequest, HttpResponse } from "uWebSockets.js";
 import { getCookie } from "./cookie-parser";
 import { trackAbortion } from "./abortion-traker";
 import { sessionService } from "../../services/session.service";
+import { UnatuorizedError } from "./error.models";
 
 export async function authenticate(
   res: HttpResponse,
@@ -21,4 +22,13 @@ export async function authenticate(
   } catch {}
 
   return false;
+}
+
+export async function authenticateRoute(
+  res: HttpResponse,
+  req: HttpRequest,
+): Promise<void> {
+  const isAuth = await authenticate(res, req);
+
+  if (!isAuth) throw new UnatuorizedError();
 }
