@@ -1,24 +1,25 @@
 import { HttpRequest, HttpResponse } from "uWebSockets.js";
 import { ApiResponse, isApiError } from "../server.models";
+import { sendResponse } from "./response-writer";
 
-export function handleApiErrors(
-  res: HttpResponse,
-  req: HttpRequest,
-  error: Error,
-): void {
+export function handleApiErrors(res: HttpResponse, error: unknown): void {
+  const errorStore = {
+    status: "500 Internal Server Error",
+    message: "Server error",
+  };
+
   if (isApiError(error)) {
-    res.writeStatus(error.status).end(getErrorResponse(error.message));
-    return;
+    errorStore.status = error.status;
+    errorStore.message = error.message;
   }
 
-  res.writeStatus("500 Internal Server Error").end();
-}
-
-function getErrorResponse(message: string): string {
-  const errorResponse: ApiResponse<null> = {
-    success: false,
-    data: null,
-    error: message,
-  };
-  return JSON.stringify(errorResponse);
+  sendResponse(
+    res,
+    {
+      success: false,
+      data: null,
+      error: errorStore.message,
+    },
+    errorStore.status,
+  );
 }

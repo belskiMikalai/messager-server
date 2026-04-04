@@ -1,7 +1,7 @@
 import { wsApp } from "../server";
-import { handleLogin, handleRegistration } from "./auth";
+import { handleSignIn, handleRegistration } from "./auth";
 
 export async function handleRoutes(): Promise<void> {
-  wsApp.post("/login", handleLogin);
+  wsApp.post("/login", handleSignIn);
   wsApp.post("/register", handleRegistration);
 }
