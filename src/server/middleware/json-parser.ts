@@ -1,5 +1,4 @@
 import { HttpResponse } from "uWebSockets.js";
-import { BadRequestError } from "./error.models";
 
 export function parseJson(res: HttpResponse): Promise<any> {
   return new Promise((resolve, reject) => {
@@ -32,7 +31,6 @@ export function parseJson(res: HttpResponse): Promise<any> {
           const json = JSON.parse(data.toString());
           safeResolve(json);
         } catch (e) {
-          res.close();
           safeReject(e);
         }
         return;

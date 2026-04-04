@@ -1,5 +1,4 @@
-import { WsMessage } from "./models";
-import { isWsMessage } from "../utils/type-guards";
+import { isWsMessage, WsMessage } from "./models";
 
 export function parseMessageBuffer(
   message: ArrayBuffer,

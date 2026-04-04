@@ -7,7 +7,11 @@ import { parseMessageBuffer } from "./ws-message/parser";
 import { chatService } from "../services/chat.service";
 
 export async function createWebSocketServer() {
-  const systemUser = await userService.createOne("system", "admin");
+  const systemUser = await userService.createOne({
+    name: "System",
+    password: "admin",
+    email: "admin@mail.com",
+  });
   const broadcast = await chatService.createOne("broadcast", systemUser);
 
   const wsBroadcastChat = wsApp.ws("/ws", {
@@ -15,7 +19,7 @@ export async function createWebSocketServer() {
     maxPayloadLength: 16 * 1024 * 1024,
     idleTimeout: 60,
     open: (ws) => {
-      ws.subscribe("broadcast");
+      ws.subscribe(broadcast.name);
     },
     async message(ws, message, isBinary) {
       const parsedMessage = parseMessageBuffer(message);
@@ -32,7 +36,11 @@ export async function createWebSocketServer() {
         created.content,
       );
 
-      const ok = wsApp.publish("broadcast", JSON.stringify(wsMessage), false);
+      const ok = wsApp.publish(
+        broadcast.name,
+        JSON.stringify(wsMessage),
+        false,
+      );
 
       console.log("message", ok);
     },
