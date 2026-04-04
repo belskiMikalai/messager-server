@@ -11,7 +11,10 @@ export function handleApiErrors(res: HttpResponse, error: unknown): void {
   if (isApiError(error)) {
     errorStore.status = error.status;
     errorStore.message = error.message;
+  } else if (process.env.NODE_ENV === "development") {
+    throw error;
   }
+  console.log(process.env.NODE_ENV);
 
   sendResponse(
     res,

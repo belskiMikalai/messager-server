@@ -2,6 +2,7 @@ import { DataSource } from "typeorm";
 import { User } from "./entities/user.entity";
 import { Message } from "./entities/message.entity";
 import { Chat } from "./entities/chat.entity";
+import { Session } from "./entities/session.entity";
 
 export const dataSource = new DataSource({
   type: "postgres",
@@ -12,7 +13,7 @@ export const dataSource = new DataSource({
   database: process.env.DB_NAME ?? "test",
   synchronize: true,
   logging: true,
-  entities: [User, Message, Chat],
+  entities: [User, Message, Chat, Session],
   subscribers: [],
   migrations: [],
 });

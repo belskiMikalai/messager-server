@@ -6,18 +6,14 @@ import { handleApiErrors } from "../middleware/error";
 import { parseJson } from "../middleware/json-parser";
 import { sendResponse } from "../middleware/response-writer";
 import { validateData } from "../middleware/validator";
+import { trackAbortion } from "../middleware/abortion-traker";
 
 export async function handleSignIn(
   res: HttpResponse,
   req: HttpRequest,
 ): Promise<void> {
   try {
-    res.aborted = false;
-
-    res.onAborted(() => {
-      res.aborted = true;
-    });
-
+    trackAbortion(res);
     const parsedData = await parseJson(res);
 
     if (res.aborted) return;
@@ -28,10 +24,12 @@ export async function handleSignIn(
 
     if (res.aborted) return;
 
-    res.cork(() => {
-      setCookies(res, session);
-      sendResponse(res, { success: true, data: null, error: null }, "200 OK");
-    });
+    sendResponse(
+      res,
+      { success: true, data: null, error: null },
+      "200 OK",
+      session,
+    );
   } catch (error) {
     if (res.aborted) return;
 
@@ -44,12 +42,7 @@ export async function handleRegistration(
   req: HttpRequest,
 ): Promise<void> {
   try {
-    res.aborted = false;
-
-    res.onAborted(() => {
-      res.aborted = true;
-    });
-
+    trackAbortion(res);
     const parsedData = await parseJson(res);
 
     if (res.aborted) return;
@@ -63,14 +56,12 @@ export async function handleRegistration(
 
     if (res.aborted) return;
 
-    res.cork(() => {
-      setCookies(res, session);
-      sendResponse(
-        res,
-        { success: true, data: null, error: null },
-        "201 Created",
-      );
-    });
+    sendResponse(
+      res,
+      { success: true, data: null, error: null },
+      "201 Created",
+      session,
+    );
   } catch (error) {
     if (res.aborted) return;
 

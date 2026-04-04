@@ -1,8 +1,7 @@
 import {
   Column,
   Entity,
-  JoinTable,
-  OneToMany,
+  JoinColumn,
   OneToOne,
   PrimaryGeneratedColumn,
 } from "typeorm";
@@ -14,12 +13,17 @@ export class Session {
   uuid: string;
 
   @OneToOne(() => User)
-  @JoinTable()
+  @JoinColumn()
   user: User;
 
-  @Column("date", { default: new Date() })
+  @Column({
+    type: "timestamptz",
+    default: () => "CURRENT_TIMESTAMP",
+  })
   createdAt: Date;
 
-  @Column("date")
+  @Column({
+    type: "timestamptz",
+  })
   expiresAt: Date;
 }

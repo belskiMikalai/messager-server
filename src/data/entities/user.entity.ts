@@ -1,7 +1,7 @@
 import {
   Column,
   Entity,
-  JoinColumn,
+  JoinTable,
   ManyToMany,
   PrimaryGeneratedColumn,
 } from "typeorm";
@@ -21,7 +21,7 @@ export class User {
   @Column("varchar", { unique: true })
   email: string;
 
-  @ManyToMany(() => Chat, (chat) => chat.users)
-  @JoinColumn()
+  @ManyToMany(() => Chat, (chat) => chat.users, { cascade: true })
+  @JoinTable()
   chats: Chat[];
 }

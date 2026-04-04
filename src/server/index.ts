@@ -1,25 +1,51 @@
 import uWS from "uWebSockets.js";
-import { wsApp } from "./server";
 import { messageService } from "../services/message.service";
 import { userService } from "../services/user.service";
+import { trackAbortion } from "./middleware/abortion-traker";
+import { handleApiErrors } from "./middleware/error";
+import { UnatuorizedError } from "./middleware/error.models";
+import { wsApp } from "./server";
 import { createResponseMessage } from "./ws-message/generator";
 import { parseMessageBuffer } from "./ws-message/parser";
-import { chatService } from "../services/chat.service";
+import { authenticate } from "./middleware/auth.guard";
 
-export async function createWebSocketServer() {
-  const systemUser = await userService.createOne({
-    name: "System",
-    password: "admin",
-    email: "admin@mail.com",
-  });
-  const broadcast = await chatService.createOne("broadcast", systemUser);
+export async function createWebSocketServer(): Promise<void> {
+  const systemUser = await userService.findOneByName("System");
 
-  const wsBroadcastChat = wsApp.ws("/ws", {
+  wsApp.ws("/ws", {
     compression: uWS.SHARED_COMPRESSOR,
     maxPayloadLength: 16 * 1024 * 1024,
     idleTimeout: 60,
+    async upgrade(res, req, context) {
+      const url = req.getUrl();
+      const secWebSocketKey = req.getHeader("sec-websocket-key");
+      const secWebSocketProtocol = req.getHeader("sec-websocket-protocol");
+      const secWebSocketExtensions = req.getHeader("sec-websocket-extensions");
+      trackAbortion(res);
+
+      const isAuth = await authenticate(res, req);
+
+      if (res.aborted) return;
+
+      if (!isAuth) {
+        handleApiErrors(res, new UnatuorizedError());
+        return;
+      }
+
+      res.cork(() => {
+        /* This immediately calls open handler, you must not use res after this call */
+        res.upgrade(
+          { url: url },
+          /* Use our copies here */
+          secWebSocketKey,
+          secWebSocketProtocol,
+          secWebSocketExtensions,
+          context,
+        );
+      });
+    },
     open: (ws) => {
-      ws.subscribe(broadcast.name);
+      ws.subscribe("broadcast");
     },
     async message(ws, message, isBinary) {
       const parsedMessage = parseMessageBuffer(message);
@@ -36,11 +62,7 @@ export async function createWebSocketServer() {
         created.content,
       );
 
-      const ok = wsApp.publish(
-        broadcast.name,
-        JSON.stringify(wsMessage),
-        false,
-      );
+      const ok = wsApp.publish("broadcast", JSON.stringify(wsMessage), false);
 
       console.log("message", ok);
     },

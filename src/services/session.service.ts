@@ -20,7 +20,10 @@ class SessionService {
   }
 
   async findOneByUser(user: User): Promise<Session> {
-    const session = await sessionRepositroy.findOneBy({ user });
+    const session = await sessionRepositroy.findOne({
+      where: { user: { id: user.id } },
+      relations: ["user"],
+    });
 
     if (!session) {
       throw new NotFoundError();
@@ -38,7 +41,7 @@ class SessionService {
     const { identifiers } = await sessionRepositroy
       .createQueryBuilder()
       .insert()
-      .values({ user })
+      .values(session)
       .orIgnore()
       .execute();
 
