@@ -24,6 +24,24 @@ export async function authenticate(
   return false;
 }
 
+export async function authenticateFromSession(
+  res: HttpResponse,
+  sessionUuid: string,
+): Promise<void> {
+  let isAuth = false;
+
+  try {
+    const session = await sessionService.findOne(sessionUuid);
+    res.user = session.user;
+
+    isAuth = true;
+  } catch {}
+
+  if (!isAuth) {
+    throw new UnatuorizedError();
+  }
+}
+
 export async function authenticateRoute(
   res: HttpResponse,
   req: HttpRequest,

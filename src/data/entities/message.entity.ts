@@ -10,8 +10,11 @@ export class Message {
   @Column("varchar")
   content: string;
 
-  @Column("date", { default: new Date() })
-  date: Date;
+  @Column({
+    type: "timestamptz",
+    default: () => "CURRENT_TIMESTAMP",
+  })
+  createdAt: Date;
 
   @ManyToOne(() => User)
   user: User;

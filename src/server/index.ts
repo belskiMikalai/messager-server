@@ -50,7 +50,10 @@ export async function createWebSocketServer(): Promise<void> {
       ws.subscribe("broadcast");
 
       const userData = ws.getUserData();
-      userData.user.chats.forEach((chat) => ws.subscribe(chat.name));
+
+      if (userData.user.chats) {
+        userData.user.chats.forEach((chat) => ws.subscribe(chat.name));
+      }
     },
     async message(ws, message, isBinary) {
       const parsedMessage = parseMessageBuffer(message);
@@ -60,6 +63,7 @@ export async function createWebSocketServer(): Promise<void> {
       const created = await messageService.createOne(
         parsedMessage.payload.content,
         systemUser,
+        parsedMessage.payload.chatId,
       );
 
       const wsMessage: WsMessage = {

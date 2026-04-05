@@ -5,5 +5,5 @@ import { createWebSocketServer } from "./server";
 import { handleRoutes } from "./server/routes";
 
 await initializeDataSource();
-await createWebSocketServer();
 handleRoutes();
+await createWebSocketServer();

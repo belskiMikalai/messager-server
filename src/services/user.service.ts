@@ -3,12 +3,23 @@ import { User } from "../data/entities/user.entity";
 import { userRepository } from "../data/repositories/user.repository";
 import {
   BadRequestError,
+  NotFoundError,
   UnatuorizedError,
 } from "../server/middleware/error.models";
 
 class UserService {
   findAllByName(name: string): Promise<User[]> {
     return userRepository.findBy({ name });
+  }
+
+  async findOne(id: number): Promise<User> {
+    const user = await userRepository.findOneBy({ id });
+
+    if (!user) {
+      throw new NotFoundError();
+    }
+
+    return user;
   }
 
   async findOneByName(name: string): Promise<User> {

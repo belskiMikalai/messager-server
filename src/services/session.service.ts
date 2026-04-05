@@ -10,7 +10,10 @@ const SESSION_TTL = 30 * 24 * 60 * 60;
 
 class SessionService {
   async findOne(uuid: string): Promise<Session> {
-    const session = await sessionRepositroy.findOneBy({ uuid });
+    const session = await sessionRepositroy.findOne({
+      where: { uuid },
+      relations: ["user", "user.chats", "user.chats.messages"],
+    });
 
     if (!session) {
       throw new NotFoundError();

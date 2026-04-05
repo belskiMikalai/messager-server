@@ -14,15 +14,18 @@ export function sendResponse<T>(
     if (session) {
       res.writeHeader(
         "Set-Cookie",
-        `Session=${session.uuid}; Expires=${session.expiresAt.toUTCString()} Path=/; HttpOnly; SameSite=Strict`,
+        `Session=${session.uuid}; Path=/; HttpOnly;`,
       );
     }
     res
       .writeStatus(status)
-
+      .writeHeader(
+        "Access-Control-Allow-Origin",
+        process.env.CORS_ORIGIN ?? "*",
+      )
+      .writeHeader("Access-Control-Allow-Credentials", "true")
       .writeHeader("Content-Type", "application/json; charset=utf-8")
       .writeHeader("Cache-Control", "no-store")
-      .writeHeader("Access-Control-Allow-Origin", "*") // or specific origin
       .writeHeader("Connection", "keep-alive")
       .end(body);
   });

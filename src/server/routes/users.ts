@@ -12,15 +12,16 @@ export async function getUsers(
 ): Promise<void> {
   try {
     trackAbortion(res);
-    await authenticateRoute(res, req);
-
-    if (res.aborted) return;
 
     const userName = req.getParameter(0);
 
     if (!userName) {
       throw new NotFoundError();
     }
+
+    await authenticateRoute(res, req);
+
+    if (res.aborted) return;
 
     const usersByName = await userService.findAllByName(userName);
 

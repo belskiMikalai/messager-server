@@ -6,7 +6,7 @@ export type RegisterDto = z.infer<typeof registerDto>;
 
 export const signInDto = z.object({
   login: z.string().trim(),
-  password: z.string(),
+  password: z.string().trim(),
 });
 
 export const registerDto = z.object({

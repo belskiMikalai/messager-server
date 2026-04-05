@@ -13,19 +13,20 @@ export async function getMessages(
 ): Promise<void> {
   try {
     trackAbortion(res);
+
+    const chatId = Number(req.getParameter(0));
+
+    if (isNaN(chatId) && !chatId) {
+      throw new NotFoundError();
+    }
+
     await authenticateRoute(res, req);
 
     if (res.aborted) return;
 
     if (!res.user || !(res.user instanceof User)) throw new UnatuorizedError();
 
-    const chatName = req.getParameter(0);
-
-    if (!chatName) {
-      throw new NotFoundError();
-    }
-
-    const chat = res.user.chats.find((chat) => chat.name === chatName);
+    const chat = res.user.chats.find((chat) => chat.id === chatId);
 
     if (!chat) {
       throw new NotFoundError();
