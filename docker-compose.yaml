@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: "postgres:16"
+    networks:
+      - db-network
+    environment:
+      - POSTGRES_PASSWORD=mysecret
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  pgadmin:
+    image: "dpage/pgadmin4"
+    networks:
+      - public-network
+      - db-network
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@gmail.com
+      - PGADMIN_DEFAULT_PASSWORD=admin
+      - PGADMIN_CONFIG_SERVER_MODE=False
+      - PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED=False
+    ports:
+      - 8888:80
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+
+  node-api:
+    image: "chat-server:v1.11"
+    networks:
+      - public-network
+      - db-network
+    environment:
+      - NODE_ENV=production
+    env_file:
+      - .env-prod
+    ports:
+      - 9001:9001
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+
+networks:
+  public-network:
+    driver: bridge
+  db-network:
+    internal: true

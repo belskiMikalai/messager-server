@@ -4,21 +4,19 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "tsx src/",
-    "build": "tsc src/"
+    "start": "tsx src/"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
-  "devDependencies": {
+  "devDependencies": {},
+  "dependencies": {
     "@tsconfig/node-lts": "^24.0.0",
     "@types/bcrypt": "^6.0.0",
     "@types/node": "^25.5.0",
     "tsx": "^4.21.0",
-    "typescript": "^6.0.2"
-  },
-  "dependencies": {
+    "typescript": "^6.0.2",
     "@types/uws": "^0.13.7",
     "bcrypt": "^6.0.0",
     "class-validator": "^0.15.1",
