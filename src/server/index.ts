@@ -9,7 +9,12 @@ import { wsApp } from "./server";
 import { UserData } from "./server.models";
 import { createResponseMessage } from "./ws-message/generator";
 import { parseMessageBuffer } from "./ws-message/parser";
-import { WsMessage } from "./ws-message/models";
+import {
+  CallAction,
+  isAudioType,
+  isWebRtcType,
+  WsMessage,
+} from "./ws-message/models";
 
 export async function createWebSocketServer(): Promise<void> {
   const systemUser = await userService.findOneByName("System");
@@ -51,8 +56,12 @@ export async function createWebSocketServer(): Promise<void> {
 
       const userData = ws.getUserData();
 
+      ws.subscribe(`user-${userData.user.id}`);
+
       if (userData.user.chats) {
-        userData.user.chats.forEach((chat) => ws.subscribe(chat.name));
+        userData.user.chats.forEach((chat) => {
+          ws.subscribe(`chat-${chat.id}`);
+        });
       }
     },
     async message(ws, message, isBinary) {
@@ -60,6 +69,35 @@ export async function createWebSocketServer(): Promise<void> {
 
       if (!parsedMessage) return;
 
+      if (isAudioType(parsedMessage.type)) {
+        wsApp.publish(`chat-${parsedMessage.payload.chatId}`, message, false);
+
+        return;
+      }
+
+      if (isWebRtcType(parsedMessage.type)) {
+        const chooseTopic = (): string => {
+          switch (parsedMessage.type) {
+            case "CALL_INITIATED":
+              return `chat-${parsedMessage.payload.chatId}`;
+            case "CALL_ACCEPTED":
+            case "CALL_REJECTED":
+              return `user-${parsedMessage.payload.targetId as number}`;
+            case "OFFER":
+            case "ANSWER":
+            case "ICE_CANDIDATE":
+              return `user-${parsedMessage.payload.targetId as number}`;
+          }
+
+          return `chat-${parsedMessage.payload.chatId}`;
+        };
+
+        const topic = chooseTopic();
+        const ok = wsApp.publish(topic, message, false);
+
+        console.log("message", ok);
+        return;
+      }
       const created = await messageService.createOne(
         parsedMessage.payload.content,
         systemUser,
@@ -77,7 +115,7 @@ export async function createWebSocketServer(): Promise<void> {
       );
 
       const ok = wsApp.publish(
-        created.chat.name,
+        `chat-${parsedMessage.payload.chatId}`,
         JSON.stringify(wsMessagePayload),
         false,
       );

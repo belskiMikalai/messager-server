@@ -12,7 +12,12 @@ class SessionService {
   async findOne(uuid: string): Promise<Session> {
     const session = await sessionRepositroy.findOne({
       where: { uuid },
-      relations: ["user", "user.chats", "user.chats.messages"],
+      relations: [
+        "user",
+        "user.chats",
+        "user.chats.messages",
+        "user.chats.users",
+      ],
     });
 
     if (!session) {

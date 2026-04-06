@@ -40,3 +40,30 @@ export async function getUsers(
     handleApiErrors(res, error);
   }
 }
+
+export async function getCurrentUser(
+  res: HttpResponse,
+  req: HttpRequest,
+): Promise<void> {
+  {
+    try {
+      trackAbortion(res);
+
+      await authenticateRoute(res, req);
+
+      if (res.aborted) return;
+
+      sendResponse(
+        res,
+        {
+          success: true,
+          data: res.user,
+          error: null,
+        },
+        "200 OK",
+      );
+    } catch (error) {
+      handleApiErrors(res, error);
+    }
+  }
+}

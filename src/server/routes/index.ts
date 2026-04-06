@@ -3,7 +3,7 @@ import { handleSignIn, handleRegistration } from "./auth";
 import { createChat, getChats } from "./chat";
 import { handleCORS } from "./cors";
 import { getMessages } from "./messages";
-import { getUsers } from "./users";
+import { getCurrentUser, getUsers } from "./users";
 
 export function handleRoutes(): void {
   //get params working!
@@ -14,5 +14,6 @@ export function handleRoutes(): void {
     .get("/users/:name", getUsers)
     .get("/chats", getChats)
     .get("/messages/:chat", getMessages)
+    .get("/me", getCurrentUser)
     .options("/*", handleCORS);
 }
