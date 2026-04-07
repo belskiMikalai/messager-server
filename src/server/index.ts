@@ -1,4 +1,5 @@
 import uWS from "uWebSockets.js";
+import { User } from "../data/entities/user.entity";
 import { messageService } from "../services/message.service";
 import { userService } from "../services/user.service";
 import { trackAbortion } from "./middleware/abortion-traker";
@@ -8,16 +9,20 @@ import { UnatuorizedError } from "./middleware/error.models";
 import { wsApp } from "./server";
 import { UserData } from "./server.models";
 import { createResponseMessage } from "./ws-message/generator";
+import { isAudioType, isWebRtcType, WsMessage } from "./ws-message/models";
 import { parseMessageBuffer } from "./ws-message/parser";
-import {
-  CallAction,
-  isAudioType,
-  isWebRtcType,
-  WsMessage,
-} from "./ws-message/models";
 
 export async function createWebSocketServer(): Promise<void> {
-  const systemUser = await userService.findOneByName("System");
+  let systemUser: User;
+  try {
+    systemUser = await userService.findOneByName("System");
+  } catch {
+    systemUser = await userService.createOne({
+      name: "System",
+      password: "fwefwef",
+      email: "admin@mail.com",
+    });
+  }
 
   wsApp.ws<UserData>("/ws", {
     compression: uWS.SHARED_COMPRESSOR,
